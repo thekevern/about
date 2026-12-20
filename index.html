@@ -29,12 +29,13 @@
   .not div span { display: block; font-weight: 400; font-size: 14px; color: var(--ink); }
   .do { background: var(--d); color: var(--soft); border-radius: 14px; padding: 6px 20px 14px; margin-top: 12px; }
   .do li b { color: var(--y); }
-  button.def { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--p); font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  button.def small { font-size: 0.8em; font-weight: 600; }
-  .defbox { display: block; margin-top: 8px; background: var(--y); color: var(--d); border-radius: 10px; padding: 10px 12px; font-size: 0.92em; }
-  .defbox[hidden] { display: none; }
-  .do .defbox b { color: var(--d); }
-  @media print { .defbox[hidden] { display: block; } button.def small { display: none; } }
+  .tip { position: relative; display: inline; }
+  button.def { font: inherit; background: none; border: 0; padding: 0; cursor: help; color: var(--p); font-weight: 800; text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .bubble { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); width: min(280px, 78vw); background: #fff; color: var(--ink); font-weight: 400; font-size: 14px; line-height: 1.45; border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.35); opacity: 0; visibility: hidden; transition: opacity .15s; z-index: 10; text-align: left; }
+  .bubble::after { content: ""; position: absolute; top: 100%; left: var(--arrow, 50%); transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fff; }
+  .tip:hover .bubble, .tip.open .bubble, button.def:focus + .bubble { opacity: 1; visibility: visible; }
+  .pdfdef { display: none; }
+  @media print { .tip { display: none; } .pdfdef { display: inline; color: var(--p); font-weight: 800; text-decoration: underline dotted; } }
   .honest { background: var(--p); color: #fff; border-radius: 14px; padding: 18px 20px; margin: 12px 0 8px; font-weight: 800; font-size: 19px; line-height: 1.4; }
   .twoway { background: var(--d); color: var(--y); border-radius: 14px; padding: 18px 20px; margin: 12px 0 8px; font-weight: 800; font-size: 20px; line-height: 1.35; border-left: 8px solid var(--p); }
   .short { border: 3px solid var(--p); border-radius: 14px; padding: 16px 20px; margin-top: 34px; font-size: 19px; font-weight: 600; color: var(--d); }
@@ -94,11 +95,23 @@
     <li><b>Skip the small talk.</b> Talk to me about something real.</li>
     <li><b>Don't pull my attention away.</b> Interrupting me in conversation is okay, but I don't like it when people draw my attention away from what I'm busy with, whether it's work, reading, watching a show, talking one-on-one with someone etc.</li>
     <li><b>Be honest with me,</b> even when it's uncomfortable.</li>
-    <li><b>Debate me.</b> I like the <button type="button" class="def" aria-expanded="false" aria-controls="dialectic-def" onclick="var d=document.getElementById('dialectic-def');var o=d.hidden;d.hidden=!o;this.setAttribute('aria-expanded',o);">dialectic <small>(tap for meaning)</small></button> method. Reason with me, debate, argue etc., but make sure you have a good position. It stimulates me and makes me interested in you. I love philosophy and morality debates.<span class="defbox" id="dialectic-def" hidden><b>Dialectic</b> means getting to the truth by arguing it out, step by step. One side makes a case (the thesis). The other side argues against it (the antithesis). The strongest points of both are combined into a new position (the synthesis). That new position is then challenged in turn, and each round gets closer to the truth, or at least to something everyone can agree on.</span></li>
+    <li><b>Debate me.</b> I like the <span class="tip"><button type="button" class="def" aria-describedby="dialectic-tip">dialectic</button><span class="bubble" id="dialectic-tip" role="tooltip">Getting to the truth by arguing it out, step by step. One side makes a case (thesis), the other argues against it (antithesis), and the strongest points of both become a new position (synthesis). That new position is challenged in turn, and each round gets closer to the truth, or at least to something everyone can agree on.</span></span><a class="pdfdef" href="https://www.vocabulary.com/dictionary/dialectic">dialectic</a> method. Reason with me, debate, argue etc., but make sure you have a good position. It stimulates me and makes me interested in you. I love philosophy and morality debates.</li>
   </ul></div>
 
   <div class="short">The short version. Take my words at face value. They mean exactly what they say, nothing more. If that doesn't work for you, that's okay.</div>
 </main>
 <footer>Kevern Buitendach</footer>
+<script>
+(function(){
+  var tip=document.querySelector('.tip'), b=tip.querySelector('.bubble'), btn=tip.querySelector('button');
+  function place(){ b.style.left='50%'; b.style.transform='translateX(-50%)'; tip.style.setProperty('--arrow','50%');
+    var r=b.getBoundingClientRect(), pad=10, shift=0;
+    if(r.left<pad) shift=pad-r.left; else if(r.right>innerWidth-pad) shift=innerWidth-pad-r.right;
+    if(shift){ b.style.transform='translateX(calc(-50% + '+shift+'px))'; tip.style.setProperty('--arrow','calc(50% - '+shift+'px)'); } }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); tip.classList.toggle('open'); place(); });
+  tip.addEventListener('mouseenter',place);
+  document.addEventListener('click',function(){ tip.classList.remove('open'); });
+})();
+</script>
 </body>
 </html>
